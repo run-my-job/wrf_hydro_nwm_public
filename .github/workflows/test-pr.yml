@@ -1,18 +1,6 @@
 name: build
 
-on:
-  push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
-    inputs:
-      pr:
-        description: "PR to test"
-        required: true
-
+on: push
 jobs:
   Model_Testing:
     if: github.repository == 'NCAR/wrf_hydro_nwm_public'
@@ -21,7 +9,7 @@ jobs:
       max-parallel: 4
       matrix:
         configuration: [nwm_ana, nwm_long_range, gridded, reach, reach_lakes]
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     env:
       MPI_HOME: /usr/share/miniconda
@@ -37,7 +25,8 @@ jobs:
           python-version: '3.11'
 
       - name: Checkout candidate (pull request / push)
-        if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 
+          'push' }}
         uses: actions/checkout@v4
         with:
           path: candidate
@@ -46,7 +35,9 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-        run: gh repo clone ${{ github.repository }} candidate && cd candidate && gh pr checkout -R ${{ github.repository }} ${{ github.event.inputs.pr }}
+        run: gh repo clone ${{ github.repository }} candidate && cd candidate &&
+          gh pr checkout -R ${{ github.repository }} ${{ github.event.inputs.pr 
+          }}
 
       - name: Checkout reference (pull request)
         if: ${{ github.event_name == 'pull_request' }}
@@ -66,7 +57,9 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' }}
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-        run: gh repo clone ${{ github.repository }} reference && cd reference && git checkout origin/$(gh pr view ${{ github.event.inputs.pr }} --json baseRefName --jq '.baseRefName')
+        run: gh repo clone ${{ github.repository }} reference && cd reference &&
+          git checkout origin/$(gh pr view ${{ github.event.inputs.pr }} --json 
+          baseRefName --jq '.baseRefName')
 
       - name: Install dependencies with apt-get
         run: |
